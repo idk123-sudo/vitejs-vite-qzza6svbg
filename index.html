@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9277507177047970"
+     crossorigin="anonymous"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de URL a Código QR</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Helvetica', sans-serif;
+            background: #1a1a1a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            border: 2px solid #000000;
+            margin-top: 20px;
+        }
+
+        h1 {
+            color: #000000;
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #666666;
+            margin-bottom: 30px;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 25px;
+            border: 2px solid #000000;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            border-right: 1px solid #000000;
+        }
+
+        .tab:last-child {
+            border-right: none;
+        }
+
+        .tab:hover {
+            background: #f5f5f5;
+        }
+
+        .tab.active {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .error-message {
+            background: #000000;
+            color: #ffffff;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .error-message.active {
+            display: block;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            color: #000000;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .input-group input,
+        .input-group textarea,
+        .input-group select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #000000;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #333333;
+        }
+
+        .input-group input::placeholder,
+        .input-group textarea::placeholder {
+            color: #999999;
+        }
+
+        .options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .option-group {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .option-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            color: #000000;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .option-group select,
+        .option-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #000000;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .option-group select:focus,
+        .option-group input:focus {
+            outline: none;
+            border-color: #333333;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .color-option {
+            flex: 1;
+        }
+
+        .color-option label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            color: #000000;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .color-option input[type="color"] {
+            width: 100%;
+            height: 45px;
+            border: 2px solid #000000;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 15px;
+            background: #000000;
+            color: #ffffff;
+            border: 2px solid #000000;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-generate:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .btn-generate:active {
+            background: #333333;
+            color: #ffffff;
+            border-color: #333333;
+        }
+
+        .qr-container {
+            background: #f5f5f5;
+            padding: 30px;
+            margin-bottom: 25px;
+            display: none;
+            border: 2px solid #000000;
+        }
+
+        .qr-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            min-height: 250px;
+            align-items: center;
+        }
+
+        #qrcode img {
+            border: 5px solid #ffffff;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        #qrcode canvas {
+            border: 5px solid #ffffff;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-download {
+            width: 100%;
+            padding: 15px;
+            background: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .btn-download:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .btn-download:active {
+            background: #333333;
+            border-color: #333333;
+        }
+
+        .btn-download:disabled {
+            background: #cccccc;
+            border-color: #cccccc;
+            cursor: not-allowed;
+            color: #666666;
+        }
+
+        .preview-url {
+            background: #ffffff;
+            padding: 10px 15px;
+            font-size: 12px;
+            color: #333333;
+            word-break: break-all;
+            margin-top: 15px;
+            text-align: left;
+            border: 1px solid #000000;
+        }
+
+        .preview-url strong {
+            color: #000000;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+        }
+
+        .history-section {
+            margin-top: 30px;
+            border-top: 2px solid #000000;
+            padding-top: 25px;
+        }
+
+        .history-section h3 {
+            color: #000000;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: #f5f5f5;
+            border: 1px solid #000000;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .history-item .url {
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            text-align: left;
+        }
+
+        .history-item .date {
+            font-size: 10px;
+            color: #666666;
+            margin-left: 10px;
+        }
+
+        .history-item:hover .date {
+            color: #999999;
+        }
+
+        .btn-clear {
+            width: 100%;
+            padding: 10px;
+            background: #ffffff;
+            color: #000000;
+            border: 2px solid #000000;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+        }
+
+        .btn-clear:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            border: 2px solid #000000;
+            padding: 15px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .info-box h4 {
+            color: #000000;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .info-box li {
+            color: #333333;
+            font-size: 12px;
+            padding: 5px 0;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .info-box li:before {
+            content: "■";
+            position: absolute;
+            left: 0;
+            color: #000000;
+        }
+
+        .content-type-info {
+            background: #f5f5f5;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #000000;
+            font-size: 12px;
+            color: #333333;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            flex: 1;
+            background: #f5f5f5;
+            border: 1px solid #000000;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 24px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .stat-box .label {
+            font-size: 10px;
+            color: #666666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #000000;
+            color: #ffffff;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>DirectQR</h1>
+        <p class="subtitle">Crea códigos QR personalizados y descargables</p>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="tabs">
+            <button class="tab active" data-type="url">URL</button>
+            <button class="tab" data-type="text">Texto</button>
+            <button class="tab" data-type="email">Email</button>
+            <button class="tab" data-type="phone">Teléfono</button>
+            <button class="tab" data-type="wifi">WiFi</button>
+        </div>
+
+        <div class="content-type-info" id="contentTypeInfo">
+            Introduce una URL completa (ej: https://www.ejemplo.com)
+        </div>
+
+        <div class="input-group" id="urlInputGroup">
+            <label for="urlInput">URL:</label>
+            <input 
+                type="url" 
+                id="urlInput" 
+                placeholder="https://www.ejemplo.com"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="input-group hidden" id="textInputGroup">
+            <label for="textInput">Texto:</label>
+            <textarea 
+                id="textInput" 
+                placeholder="Escribe tu texto aquí..."
+            ></textarea>
+        </div>
+
+        <div class="input-group hidden" id="emailInputGroup">
+            <label for="emailInput">Email:</label>
+            <input 
+                type="email" 
+                id="emailInput" 
+                placeholder="ejemplo@correo.com"
+                autocomplete="off"
+            >
+            <label for="emailSubjectInput" style="margin-top: 10px;">Asunto:</label>
+            <input 
+                type="text" 
+                id="emailSubjectInput" 
+                placeholder="Asunto del email"
+                autocomplete="off"
+            >
+            <label for="emailBodyInput" style="margin-top: 10px;">Cuerpo:</label>
+            <input 
+                type="text" 
+                id="emailBodyInput" 
+                placeholder="Cuerpo del email (opcional)"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="input-group hidden" id="phoneInputGroup">
+            <label for="phoneInput">Teléfono:</label>
+            <input 
+                type="tel" 
+                id="phoneInput" 
+                placeholder="+34 600 000 000"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="input-group hidden" id="smsInputGroup">
+            <label for="smsPhoneInput">Teléfono:</label>
+            <input 
+                type="tel" 
+                id="smsPhoneInput" 
+                placeholder="+34 600 000 000"
+                autocomplete="off"
+            >
+            <label for="smsMessageInput" style="margin-top: 10px;">Mensaje:</label>
+            <input 
+                type="text" 
+                id="smsMessageInput" 
+                placeholder="Mensaje SMS"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="input-group hidden" id="wifiInputGroup">
+            <label for="wifiSSID">Nombre de red (SSID):</label>
+            <input 
+                type="text" 
+                id="wifiSSID" 
+                placeholder="Nombre de tu red WiFi"
+                autocomplete="off"
+            >
+            <label for="wifiPassword" style="margin-top: 10px;">Contraseña:</label>
+            <input 
+                type="text" 
+                id="wifiPassword" 
+                placeholder="Contraseña de la red"
+                autocomplete="off"
+            >
+            <label for="wifiEncryption" style="margin-top: 10px;">Encriptación:</label>
+            <select id="wifiEncryption">
+                <option value="WPA">WPA/WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Sin contraseña</option>
+            </select>
+            <label for="wifiHidden" style="margin-top: 10px;">Red Oculta:</label>
+            <select id="wifiHidden">
+                <option value="false">No</option>
+                <option value="true">Sí</option>
+            </select>
+        </div>
+
+        <div class="options">
+            <div class="option-group">
+                <label for="sizeSelect">Tamaño:</label>
+                <select id="sizeSelect">
+                    <option value="150">Pequeño (150px)</option>
+                    <option value="250" selected>Mediano (250px)</option>
+                    <option value="400">Grande (400px)</option>
+                    <option value="600">Extra Grande (600px)</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label for="formatSelect">Formato:</label>
+                <select id="formatSelect">
+                    <option value="png">PNG</option>
+                    <option value="jpeg">JPEG</option>
+                    <option value="webp">WEBP</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label for="errorLevel">Corrección:</label>
+                <select id="errorLevel">
+                    <option value="L">Baja (7%)</option>
+                    <option value="M">Media (15%)</option>
+                    <option value="Q">Alta (25%)</option>
+                    <option value="H" selected>Muy Alta (30%)</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label for="marginSelect">Margen:</label>
+                <select id="marginSelect">
+                    <option value="0">Sin margen</option>
+                    <option value="1">1 px</option>
+                    <option value="2" selected>2 px</option>
+                    <option value="3">3 px</option>
+                    <option value="4">4 px</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="color-options">
+            <div class="color-option">
+                <label for="colorDark">Color QR:</label>
+                <input type="color" id="colorDark" value="#000000">
+            </div>
+            <div class="color-option">
+                <label for="colorLight">Color Fondo:</label>
+                <input type="color" id="colorLight" value="#ffffff">
+            </div>
+        </div>
+
+        <button class="btn-generate" id="generateBtn">
+            Generar Código QR
+        </button>
+
+        <div class="qr-container" id="qrContainer">
+            <div id="qrcode"></div>
+            <div class="preview-url">
+                <strong>Contenido codificado:</strong>
+                <span id="urlPreview"></span>
+            </div>
+            <br>
+            <button class="btn-download" id="downloadBtn">
+                <svg class="icon" style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Descargar Código QR
+            </button>
+            <button class="btn-download" id="copyBtn">
+                <svg class="icon" style="width: 20px; height: 20px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                </svg>
+                Copiar Imagen
+            </button>
+        </div>
+
+        <div class="stats" id="statsBox">
+            <div class="stat-box">
+                <div class="number" id="totalGenerated">0</div>
+                <div class="label">QRs Generados</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="historyCount">0</div>
+                <div class="label">En Historial</div>
+            </div>
+        </div>
+
+        <div class="history-section" id="historySection">
+            <h3>Historial Reciente</h3>
+            <div class="history-list" id="historyList">
+                <p style="color: #666666; font-size: 12px; text-align: center;">No hay códigos QR guardados</p>
+            </div>
+            <button class="btn-clear" id="clearHistoryBtn">Limpiar Historial</button>
+        </div>
+
+        <div class="info-box">
+            <h4>Información Técnica</h4>
+            <ul>
+                <li>Formato estándar ISO/IEC 18004</li>
+                <li>Corrección de errores Reed-Solomon</li>
+                <li>Compatible con todos los lectores QR</li>
+                <li>Almacenamiento local en tu navegador</li>
+                <li>Sin envío de datos a servidores externos</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const textInput = document.getElementById('textInput');
+        const emailInput = document.getElementById('emailInput');
+        const emailSubjectInput = document.getElementById('emailSubjectInput');
+        const emailBodyInput = document.getElementById('emailBodyInput');
+        const phoneInput = document.getElementById('phoneInput');
+        const smsPhoneInput = document.getElementById('smsPhoneInput');
+        const smsMessageInput = document.getElementById('smsMessageInput');
+        const wifiSSID = document.getElementById('wifiSSID');
+        const wifiPassword = document.getElementById('wifiPassword');
+        const wifiEncryption = document.getElementById('wifiEncryption');
+        const wifiHidden = document.getElementById('wifiHidden');
+        
+        const urlInputGroup = document.getElementById('urlInputGroup');
+        const textInputGroup = document.getElementById('textInputGroup');
+        const emailInputGroup = document.getElementById('emailInputGroup');
+        const phoneInputGroup = document.getElementById('phoneInputGroup');
+        const smsInputGroup = document.getElementById('smsInputGroup');
+        const wifiInputGroup = document.getElementById('wifiInputGroup');
+        
+        const sizeSelect = document.getElementById('sizeSelect');
+        const formatSelect = document.getElementById('formatSelect');
+        const errorLevelSelect = document.getElementById('errorLevel');
+        const marginSelect = document.getElementById('marginSelect');
+        const colorDark = document.getElementById('colorDark');
+        const colorLight = document.getElementById('colorLight');
+        
+        const generateBtn = document.getElementById('generateBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const qrContainer = document.getElementById('qrContainer');
+        const qrcodeDiv = document.getElementById('qrcode');
+        const errorMessage = document.getElementById('errorMessage');
+        const urlPreview = document.getElementById('urlPreview');
+        const contentTypeInfo = document.getElementById('contentTypeInfo');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const totalGenerated = document.getElementById('totalGenerated');
+        const historyCount = document.getElementById('historyCount');
+        const tabs = document.querySelectorAll('.tab');
+
+        let qrCode = null;
+        let currentType = 'url';
+        let generatedCount = parseInt(localStorage.getItem('qrGeneratedCount') || '0');
+        let history = JSON.parse(localStorage.getItem('qrHistory') || '[]');
+
+        totalGenerated.textContent = generatedCount;
+        updateHistoryCount();
+        renderHistory();
+
+        const typeInfo = {
+            url: 'Introduce una URL completa (ej: https://www.ejemplo.com)',
+            text: 'Escribe cualquier texto que quieras codificar',
+            email: 'Introduce un email y opcionalmente asunto y cuerpo',
+            phone: 'Introduce un número de teléfono con código de país',
+            sms: 'Introduce un número y mensaje para SMS',
+            wifi: 'Introduce los datos de tu red WiFi para compartir acceso'
+        };
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentType = tab.dataset.type;
+                
+                urlInputGroup.classList.add('hidden');
+                textInputGroup.classList.add('hidden');
+                emailInputGroup.classList.add('hidden');
+                phoneInputGroup.classList.add('hidden');
+                smsInputGroup.classList.add('hidden');
+                wifiInputGroup.classList.add('hidden');
+                
+                contentTypeInfo.textContent = typeInfo[currentType];
+                
+                if (qrContainer.classList.contains('active')) {
+                    qrContainer.classList.remove('active');
+                }
+                
+                switch(currentType) {
+                    case 'url':
+                        urlInputGroup.classList.remove('hidden');
+                        break;
+                    case 'text':
+                        textInputGroup.classList.remove('hidden');
+                        break;
+                    case 'email':
+                        emailInputGroup.classList.remove('hidden');
+                        break;
+                    case 'phone':
+                        phoneInputGroup.classList.remove('hidden');
+                        break;
+                    case 'sms':
+                        smsInputGroup.classList.remove('hidden');
+                        break;
+                    case 'wifi':
+                        wifiInputGroup.classList.remove('hidden');
+                        break;
+                }
+            });
+        });
+
+        function updateHistoryCount() {
+            historyCount.textContent = history.length;
+        }
+
+        function renderHistory() {
+            if (history.length === 0) {
+                historyList.innerHTML = '<p style="color: #666666; font-size: 12px; text-align: center;">No hay códigos QR guardados</p>';
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            history.slice().reverse().forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <span class="url">${item.content} <span class="type-badge">${item.type}</span></span>
+                    <span class="date">${item.date}</span>
+                `;
+                div.addEventListener('click', () => {
+                    loadFromHistory(item);
+                });
+                historyList.appendChild(div);
+            });
+        }
+
+        function loadFromHistory(item) {
+            const type = item.type;
+            
+            tabs.forEach(t => {
+                t.classList.remove('active');
+                if (t.dataset.type === type) {
+                    t.classList.add('active');
+                }
+            });
+            
+            currentType = type;
+            
+            urlInputGroup.classList.add('hidden');
+            textInputGroup.classList.add('hidden');
+            emailInputGroup.classList.add('hidden');
+            phoneInputGroup.classList.add('hidden');
+            smsInputGroup.classList.add('hidden');
+            wifiInputGroup.classList.add('hidden');
+            
+            contentTypeInfo.textContent = typeInfo[type];
+            
+            switch(type) {
+                case 'url':
+                    urlInputGroup.classList.remove('hidden');
+                    urlInput.value = item.content;
+                    break;
+                case 'text':
+                    textInputGroup.classList.remove('hidden');
+                    textInput.value = item.content;
+                    break;
+                case 'email':
+                    emailInputGroup.classList.remove('hidden');
+                    const emailMatch = item.content.match(/mailto:([^?]+)\?subject=([^&]*)&body=(.*)/);
+                    if (emailMatch) {
+                        emailInput.value = emailMatch[1];
+                        emailSubjectInput.value = decodeURIComponent(emailMatch[2]);
+                        emailBodyInput.value = decodeURIComponent(emailMatch[3]);
+                    } else {
+                        emailInput.value = item.content.replace('mailto:', '');
+                    }
+                    break;
+                case 'phone':
+                    phoneInputGroup.classList.remove('hidden');
+                    phoneInput.value = item.content.replace('tel:', '');
+                    break;
+                case 'sms':
+                    smsInputGroup.classList.remove('hidden');
+                    const smsMatch = item.content.match(/sms:([^?]+)\?body=(.*)/);
+                    if (smsMatch) {
+                        smsPhoneInput.value = smsMatch[1];
+                        smsMessageInput.value = decodeURIComponent(smsMatch[2]);
+                    } else {
+                        smsPhoneInput.value = item.content.replace('sms:', '');
+                    }
+                    break;
+                case 'wifi':
+                    wifiInputGroup.classList.remove('hidden');
+                    const wifiData = item.content.replace('WIFI:', '').replace(';;', '');
+                    const wifiParts = wifiData.split(':');
+                    wifiSSID.value = wifiParts[1] || '';
+                    wifiPassword.value = wifiParts[3] || '';
+                    wifiEncryption.value = wifiParts[2] || 'WPA';
+                    break;
+            }
+            
+            if (qrContainer.classList.contains('active')) {
+                qrContainer.classList.remove('active');
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('active');
+            setTimeout(() => {
+                errorMessage.classList.remove('active');
+            }, 3000);
+        }
+
+        function getContent() {
+            switch(currentType) {
+                case 'url':
+                    let url = urlInput.value.trim();
+                    if (url && !url.startsWith('http://') && !url.startsWith('https://')) {
+                        url = 'https://' + url;
+                    }
+                    return url;
+                case 'text':
+                    return textInput.value.trim();
+                case 'email':
+                    const email = emailInput.value.trim();
+                    const subject = encodeURIComponent(emailSubjectInput.value.trim());
+                    const body = encodeURIComponent(emailBodyInput.value.trim());
+                    if (subject || body) {
+                        return `mailto:${email}?subject=${subject}&body=${body}`;
+                    }
+                    return `mailto:${email}`;
+                case 'phone':
+                    return `tel:${phoneInput.value.trim()}`;
+                case 'sms':
+                    const smsPhone = smsPhoneInput.value.trim();
+                    const smsBody = encodeURIComponent(smsMessageInput.value.trim());
+                    if (smsBody) {
+                        return `sms:${smsPhone}?body=${smsBody}`;
+                    }
+                    return `sms:${smsPhone}`;
+                case 'wifi':
+                    const ssid = wifiSSID.value.trim();
+                    const password = wifiPassword.value.trim();
+                    const encryption = wifiEncryption.value;
+                    const hidden = wifiHidden.value;
+                    return `WIFI:T:${encryption};S:${ssid};P:${password};H:${hidden};;`;
+                default:
+                    return '';
+            }
+        }
+
+        function validateContent() {
+            const content = getContent();
+            
+            if (!content) {
+                showError('Por favor, completa todos los campos requeridos');
+                return false;
+            }
+            
+            if (currentType === 'url') {
+                try {
+                    new URL(content);
+                } catch (_) {
+                    showError('Por favor, introduce una URL válida (ej: https://www.ejemplo.com)');
+                    return false;
+                }
+            }
+            
+            if (currentType === 'email') {
+                if (!content.includes('@')) {
+                    showError('Por favor, introduce un email válido');
+                    return false;
+                }
+            }
+            
+            if (currentType === 'phone' || currentType === 'sms') {
+                if (content.length < 5) {
+                    showError('Por favor, introduce un número de teléfono válido');
+                    return false;
+                }
+            }
+            
+            if (currentType === 'wifi') {
+                if (!wifiSSID.value.trim()) {
+                    showError('Por favor, introduce el nombre de la red WiFi');
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        function addToHistory(content) {
+            const existingIndex = history.findIndex(item => item.content === content);
+            if (existingIndex !== -1) {
+                history.splice(existingIndex, 1);
+            }
+            
+            history.push({
+                content: content,
+                type: currentType,
+                date: new Date().toLocaleDateString('es-ES')
+            });
+            
+            if (history.length > 10) {
+                history.shift();
+            }
+            
+            localStorage.setItem('qrHistory', JSON.stringify(history));
+            updateHistoryCount();
+            renderHistory();
+        }
+
+        function generateQRCode() {
+            if (!validateContent()) {
+                return;
+            }
+
+            const content = getContent();
+            const size = parseInt(sizeSelect.value);
+            const margin = parseInt(marginSelect.value);
+            const darkColor = colorDark.value;
+            const lightColor = colorLight.value;
+            const correctionLevel = errorLevelSelect.value;
+
+            qrcodeDiv.innerHTML = '';
+            
+            const correctionLevels = {
+                'L': QRCode.CorrectLevel.L,
+                'M': QRCode.CorrectLevel.M,
+                'Q': QRCode.CorrectLevel.Q,
+                'H': QRCode.CorrectLevel.H
+            };
+            
+            qrCode = new QRCode(qrcodeDiv, {
+                text: content,
+                width: size,
+                height: size,
+                colorDark: darkColor,
+                colorLight: lightColor,
+                correctLevel: correctionLevels[correctionLevel]
+            });
+
+            const displayContent = content.length > 80 ? content.substring(0, 80) + '...' : content;
+            urlPreview.textContent = displayContent;
+            qrContainer.classList.add('active');
+            downloadBtn.disabled = false;
+            copyBtn.disabled = false;
+            
+            generatedCount++;
+            localStorage.setItem('qrGeneratedCount', generatedCount.toString());
+            totalGenerated.textContent = generatedCount;
+            
+            addToHistory(content);
+        }
+
+        function downloadQRCode() {
+            const canvas = qrcodeDiv.querySelector('canvas');
+            const img = qrcodeDiv.querySelector('img');
+            
+            if (!canvas && !img) {
+                showError('No se pudo generar el código QR');
+                return;
+            }
+
+            let dataURL;
+            
+            if (canvas) {
+                const format = formatSelect.value;
+                dataURL = canvas.toDataURL(`image/${format}`, 1.0);
+            } else if (img) {
+                dataURL = img.src;
+            }
+
+            const link = document.createElement('a');
+            link.download = `codigo-qr-${Date.now()}.${formatSelect.value}`;
+            link.href = dataURL;
+            link.click();
+        }
+
+        function copyQRCode() {
+            const canvas = qrcodeDiv.querySelector('canvas');
+            
+            if (!canvas) {
+                showError('No se pudo copiar el código QR');
+                return;
+            }
+
+            canvas.toBlob(blob => {
+                const item = new ClipboardItem({ 'image/png': blob });
+                navigator.clipboard.write([item]).then(() => {
+                    showError('Imagen copiada al portapapeles');
+                }).catch(() => {
+                    showError('No se pudo copiar la imagen');
+                });
+            });
+        }
+
+        function clearHistory() {
+            history = [];
+            localStorage.setItem('qrHistory', JSON.stringify(history));
+            updateHistoryCount();
+            renderHistory();
+            showError('Historial limpiado');
+        }
+
+        generateBtn.addEventListener('click', generateQRCode);
+        downloadBtn.addEventListener('click', downloadQRCode);
+        copyBtn.addEventListener('click', copyQRCode);
+        clearHistoryBtn.addEventListener('click', clearHistory);
+
+        const allInputs = [
+            urlInput, textInput, emailInput, emailSubjectInput, emailBodyInput,
+            phoneInput, smsPhoneInput, smsMessageInput, wifiSSID, wifiPassword
+        ];
+
+        allInputs.forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    generateQRCode();
+                }
+            });
+        });
+
+        allInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                if (qrContainer.classList.contains('active')) {
+                    qrContainer.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
